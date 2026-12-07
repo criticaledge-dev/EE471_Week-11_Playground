@@ -32,3 +32,18 @@ From the repository root, install the tools in the project environment and enabl
 ```
 
 The format hook can edit Python files. Review those edits and rerun the checks. To check formatting without writing files, run `.\.venv\Scripts\ruff.exe format --check .`.
+
+## Deploy to Windows localhost
+
+Use a dedicated Windows runner with the `ee471-localhost` label. The runner account needs Python 3.13 available via `py -3.13`, Git, PowerShell, `tar.exe`, and `curl.exe`. Give it access to its own LocalAppData and keep TCP port 8000 available.
+
+After a successful **CI Semantic Versioning** run from a push to `main`, **CD Localhost** checks out the latest `main` and runs the following command:
+
+```powershell
+.\deploy\deploy-localhost.ps1
+curl.exe -i http://127.0.0.1:8000/polls/
+```
+
+Run those commands manually from a trusted checkout to test without Actions. For an isolated test, pass `-DeployRoot "$env:TEMP\ee471-deploy-test" -Port 18000` and use port 18000 in the URL. The script copies the committed Django files from the current checkout. The default deployment directory is `%LOCALAPPDATA%\EE471_Week-11_Playground` under the runner account. It contains the persistent SQLite database, virtual environment, PID records and per-deployment logs.
+
+For the demo, open the successful **CD Localhost** run in Actions, then visit `http://127.0.0.1:8000/polls/` on the runner host. Redeploy and check that saved polls remain available.
