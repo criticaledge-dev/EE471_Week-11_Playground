@@ -1,4 +1,4 @@
-This is a bug fix.
+This is a feature update
 # EE471_Week-11_Playground
 Week-11
 
