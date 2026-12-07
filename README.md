@@ -1,4 +1,4 @@
-This is a feature update
+This is a major (breaking change) update
 # EE471_Week-11_Playground
 Week-11
 
