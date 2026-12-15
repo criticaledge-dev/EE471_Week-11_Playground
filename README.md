@@ -56,4 +56,4 @@ Run those commands manually from a trusted checkout to test without Actions. For
 
 For the demo, open the successful **CD Localhost** run in Actions, then visit `http://127.0.0.1:8000/polls/` on the runner host. Redeploy and check that saved polls remain available.
 
-<!-- Task 4 guardrail smoke test -->
+<!-- Task 4 guardrail smoke test v2 -->
