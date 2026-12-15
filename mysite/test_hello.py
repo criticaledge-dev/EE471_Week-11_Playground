@@ -11,3 +11,8 @@ class HelloApiTests(SimpleTestCase):
         response = self.client.get("/api/hello/")
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json(), {"error": "name is required"})
+
+    def test_hello_with_whitespace_only_name(self):
+        response = self.client.get("/api/hello/", {"name": " \t\n "})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json(), {"error": "name is required"})
