@@ -17,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/heads/main
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: false
@@ -24,11 +25,8 @@ jobs:
         with:
           node-version: '22.19.0'
           cache: npm
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
       - run: npm ci --ignore-scripts
-      - name: Run semantic-release
+      - name: Publish version tag
         run: npm run release
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
