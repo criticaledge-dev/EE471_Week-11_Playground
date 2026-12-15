@@ -1,0 +1,56 @@
+name: Human Review
+
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full SHA of the reviewed PR head commit
+        required: true
+        type: string
+
+permissions:
+  statuses: write
+
+jobs:
+  record-human-review:
+    name: record-human-review
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify repository owner and reviewed SHA
+        shell: bash
+        env:
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+        run: |
+          if [[ "$ACTOR" != "$OWNER" || "$TRIGGERING_ACTOR" != "$OWNER" ]]; then
+            echo "::error::Only the repository owner can attest this review."
+            exit 1
+          fi
+          if [[ "$GITHUB_REF" != refs/heads/* || "$GITHUB_REF" == refs/heads/main ]]; then
+            echo "::error::Select the PR head branch."
+            exit 1
+          fi
+          if [[ ! "$REVIEWED_SHA" =~ ^[0-9a-fA-F]{40}$ || "${REVIEWED_SHA,,}" != "$GITHUB_SHA" ]]; then
+            echo "::error::The reviewed SHA must match the commit selected at dispatch."
+            exit 1
+          fi
+          echo "Review confirmed for $GITHUB_SHA."
+      - name: Publish human-review commit status
+        shell: bash
+        env:
+          STATUS_TOKEN: ${{ github.token }}
+        run: |
+          status_code="$(curl --silent --show-error --fail-with-body --output /dev/null \
+            --write-out '%{http_code}' \
+            --request POST \
+            --header "Authorization: Bearer $STATUS_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'Content-Type: application/json' \
+            --data '{"state":"success","context":"human-review","description":"Repository owner reviewed this commit"}' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA")"
+          if [[ "$status_code" != 201 ]]; then
+            echo "::error::GitHub did not create the commit status (HTTP $status_code)."
+            exit 1
+          fi

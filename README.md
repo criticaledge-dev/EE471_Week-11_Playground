@@ -17,9 +17,17 @@ Open http://127.0.0.1:8000/polls/ to view the polls. A fresh SQLite database sta
 
 ## Release versioning
 
-On pushes to `main`, **CI Semantic Versioning** analyzes commits since the last release tag. Use Conventional Commits in the history that reaches main (including squash commit messages). A `fix:` increments patch, a `feat:` increments minor, and a footer such as `BREAKING CHANGE: remove the legacy endpoint` after a blank line increments major. The release commit updates `VERSION` and `CHANGELOG.md` and includes `[skip ci]`.
+**CI Semantic Versioning** analyzes Conventional Commits on `main` since the highest reachable stable `vX.Y.Z` tag. It publishes one Git tag for a `fix:` (patch), `feat:` (minor), or `BREAKING CHANGE:` footer (major). Git tags are the release record. `VERSION` and `CHANGELOG.md` remain historical files and are no longer updated automatically.
 
-Configure the Actions repository secret `GH_TOKEN` with permission to push commits and tags to this repository. Commit the setup with a `chore:` message. Before the first demo PR, tag that exact setup commit `v1.0.0` and push main and the tag together with `git push --atomic origin main refs/tags/v1.0.0`. The tag establishes the starting version for semantic-release.
+The workflow reuses the existing `GH_TOKEN` secret for tag publication. Its release command uses the pinned semantic-release commit analyzer directly. The semantic-release 24.2.9 CLI probes `HEAD:main` with a dry-run push and also publishes Git notes. The project's release command sends only the new tag ref, so it needs permission to create tags without a bypass for protected `main`. A successful **CI Semantic Versioning** run continues to trigger **CD Localhost**.
+
+## Manual PR review
+
+Once **Human Review** is available on the default branch, open it in Actions, choose the same-repository PR head branch, and enter the full SHA you reviewed. After verifying the repository owner, triggering actor, and SHA, the `record-human-review` job publishes a `human-review` commit status with state `success` on that SHA. The workflow uses its built-in GitHub token with `statuses: write` for this request. A new PR head needs another review.
+
+For the ruleset, require the `human-review` commit status alongside `lint`. The `record-human-review` job reports whether the workflow completed. On a trial PR, verify that the merge box shows the `human-review` status as satisfied for the exact head SHA. Also verify that a mismatched SHA or a non-owner dispatch publishes no success status, and that a new PR head needs its own status. After a Conventional Commit reaches protected `main`, verify the tag points to the expected commit and **CD Localhost** follows a successful release workflow.
+
+Workflow dispatch evaluates the workflow definition from the selected ref. Treat the manual check as trustworthy only when workflow changes are themselves protected or reviewed through a trusted GitHub rule.
 
 ## Local Python linting
 
