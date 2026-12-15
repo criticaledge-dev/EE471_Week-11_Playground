@@ -55,3 +55,5 @@ curl.exe -i http://127.0.0.1:8000/polls/
 Run those commands manually from a trusted checkout to test without Actions. For an isolated test, pass `-DeployRoot "$env:TEMP\ee471-deploy-test" -Port 18000` and use port 18000 in the URL. The script copies the committed Django files from the current checkout. The default deployment directory is `%LOCALAPPDATA%\EE471_Week-11_Playground` under the runner account. It contains the persistent SQLite database, virtual environment, PID records and per-deployment logs.
 
 For the demo, open the successful **CD Localhost** run in Actions, then visit `http://127.0.0.1:8000/polls/` on the runner host. Redeploy and check that saved polls remain available.
+
+<!-- Task 4 guardrail smoke test -->
